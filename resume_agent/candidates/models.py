@@ -10,6 +10,7 @@ class Candidate(models.Model):
     designation = models.CharField(_("Designation"), max_length=255, blank=True)
     skills = models.TextField(_("Skills"), blank=True)
     resume_file = models.FileField(_("Resume"), upload_to="resumes/")
+    extraction_data = models.JSONField(_("Extraction Data"), default=dict, blank=True)
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

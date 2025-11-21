@@ -35,7 +35,8 @@ class UploadResumeView(APIView):
             phone=extracted_data.get('phone', ''),
             company=extracted_data.get('company', ''),
             designation=extracted_data.get('designation', ''),
-            skills=extracted_data.get('skills', '')
+            skills=extracted_data.get('skills', ''),
+            extraction_data=extracted_data
         )
         candidate.save()
 

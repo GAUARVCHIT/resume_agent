@@ -76,13 +76,20 @@ const CandidateProfile = () => {
     }
   };
 
-  const getConfidenceScore = (value) => {
-    if (!value || value.trim() === '') return 0;
+  const getConfidenceScore = (label, value) => {
+    // 1. Try to get real score from backend
+    const fieldKey = label.toLowerCase();
+    if (candidate?.extraction_data?.confidence_scores?.[fieldKey] !== undefined) {
+      return candidate.extraction_data.confidence_scores[fieldKey];
+    }
+    
+    // 2. Fallback: if value exists, assume 100%, else 0%
+    if (!value || (typeof value === 'string' && value.trim() === '')) return 0;
     return 100;
   };
 
   const renderConfidenceBar = (label, value) => {
-    const score = getConfidenceScore(value);
+    const score = getConfidenceScore(label, value);
     const color = score >= 80 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--error)';
     
     return (

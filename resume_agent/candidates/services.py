@@ -47,24 +47,33 @@ class ResumeData(BaseModel):
     company: str = Field(description="Current or most recent company")
     designation: str = Field(description="Current or most recent designation/job title")
     skills: str = Field(description="List of technical skills, comma separated")
+    confidence_scores: dict[str, int] = Field(
+        description="Confidence score (0-100) for each extracted field: name, email, phone, company, designation, skills"
+    )
 
 def parse_resume_with_llm(text):
-    """Parses resume text using LLM to extract structured data."""
+    """Parses resume text using LLM to extract structured data with confidence scores."""
     parser = PydanticOutputParser(pydantic_object=ResumeData)
-    format_instructions = parser.get_format_instructions()
-
+    
     prompt = PromptTemplate(
-        template="Extract the following information from the resume text.\n{format_instructions}\n\nResume Text:\n{text}",
+        template="""Extract the following information from the resume text.
+        For each field, estimate a confidence score (0-100) based on how clearly the information is present.
+        
+        {format_instructions}
+        
+        Resume Text:
+        {text}""",
         input_variables=["text"],
-        partial_variables={"format_instructions": format_instructions}
+        partial_variables={"format_instructions": parser.get_format_instructions()}
     )
 
     llm = ChatOpenAI(temperature=0, model_name="gpt-4o-mini")
     
+    # LCEL Chain: Prompt | LLM | Parser
+    chain = prompt | llm | parser
+    
     try:
-        _input = prompt.format_prompt(text=text)
-        output = llm.invoke(_input.to_string())
-        parsed_output = parser.parse(output.content)
+        parsed_output = chain.invoke({"text": text})
         return parsed_output.dict()
     except Exception as e:
         print(f"LLM parsing error: {e}")

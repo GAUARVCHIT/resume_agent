@@ -36,6 +36,20 @@ const CandidateDashboard = () => {
   };
 
   const getExtractionStatus = (candidate) => {
+    // 1. Try to use real confidence scores from backend
+    if (candidate?.extraction_data?.confidence_scores) {
+      const scores = Object.values(candidate.extraction_data.confidence_scores);
+      if (scores.length > 0) {
+        const average = scores.reduce((a, b) => a + b, 0) / scores.length;
+        const label = `${Math.round(average)}% Confidence`;
+        
+        if (average >= 80) return { label, class: 'badge-success' };
+        if (average >= 50) return { label, class: 'badge-warning' };
+        return { label, class: 'badge-error' };
+      }
+    }
+
+    // 2. Fallback: use filled fields logic
     const fields = [candidate.name, candidate.email, candidate.phone, candidate.company, candidate.designation];
     const filledFields = fields.filter(field => field && field.trim() !== '').length;
     const percentage = (filledFields / fields.length) * 100;

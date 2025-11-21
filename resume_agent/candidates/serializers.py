@@ -27,6 +27,7 @@ class CandidateSerializer(serializers.ModelSerializer):
             'designation',
             'skills',
             'resume_file',
+            'extraction_data',
             'documents',
             'document_requests',
             'created_at',
